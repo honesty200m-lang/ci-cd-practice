@@ -34,7 +34,8 @@ test('Verify example website description', async ({ page }) => {
 });
 
 
-test('Verify Example Domain page title', async ({ page }) => {
+test('Verify Example Domain page heading', async ({ page }) => {
   await page.goto('https://example.com');
   await expect(page).toHaveTitle('Example Domain');
 });
+
