@@ -16,3 +16,19 @@ test('get started link', async ({ page }) => {
   // Expects page to have a heading with the name of Installation.
   await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
 });
+
+// This test verifies that the Example Domain website displays
+// the expected description. We are adding it to practise
+// making and committing changes on a feature branch.
+
+test('Verify example website description', async ({ page }) => {
+
+  // Navigate to the website.
+  await page.goto('https://example.com');
+
+  // Verify that the expected description is visible.
+  await expect(
+    page.getByText(/This domain is for use in documentation examples/)
+  ).toBeVisible();
+
+});
