@@ -44,5 +44,5 @@ test('Practice failed CI check', async ({ page }) => {
   await page.goto('https://example.com');
 
   // Deliberately use an incorrect expected heading
-  await expect(page.locator('h1')).toHaveText('Incorrect Heading');
+  await expect(page.locator('h1')).toHaveText('Example Domain');
 });
