@@ -73,13 +73,3 @@ test('Verify selected environment', async ({ page, baseURL }) => {
 
 });
 
-// This test deliberately fails to verify GitHub Actions failure handling.
-test('Practice failure handling', async ({ page }) => {
-
-  // Open the Example Domain website.
-  await page.goto('https://example.com');
-
-  // Verify the page title using an intentionally incorrect value.
-  await expect(page).toHaveTitle('Incorrect Heading');
-
-});
