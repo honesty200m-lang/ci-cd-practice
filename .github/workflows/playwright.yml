@@ -44,6 +44,15 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test --project=chromium
 
+            # Upload the Playwright HTML report so it can be downloaded after the workflow finishes.
+      - name: Upload Playwright HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-html-report
+          path: playwright-report/
+          retention-days: 7
+
       # Upload the HTML test report
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
