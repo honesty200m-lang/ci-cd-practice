@@ -10,12 +10,11 @@ on:
   pull_request:
     branches: [ main, master ]
 
-  # Allow manual execution from GitHub Actions
-  workflow_dispatch:
-
   # Run automatically every weekday at 03:00 UTC
   schedule:
     - cron: '0 3 * * 1-5'
+
+  # Allow manual execution with environment selection
   workflow_dispatch:
     inputs:
       environment:
