@@ -39,3 +39,18 @@ test('Verify Example Domain page heading', async ({ page }) => {
   await expect(page).toHaveTitle('Example Domain');
 });
 
+
+// This test deliberately fails so we can observe Playwright's retry behaviour in GitHub Actions.
+test('Practice retry behaviour', async ({ page }) => {
+
+  // Navigate to the Example Domain website.
+  await page.goto('https://example.com');
+
+  // Log the actual page URL and title for debugging.
+  console.log('Page URL:', page.url());
+  console.log('Page Title:', await page.title());
+
+  // Verify the page title using an intentionally incorrect expectation.
+  await expect(page).toHaveTitle('Incorrect Heading');
+
+});
