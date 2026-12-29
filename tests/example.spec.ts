@@ -39,3 +39,10 @@ test('Verify Example Domain page heading', async ({ page }) => {
   await expect(page).toHaveTitle('Example Domain');
 });
 
+test('Practice failed CI check', async ({ page }) => {
+  // Navigate to Example Domain
+  await page.goto('https://example.com');
+
+  // Deliberately use an incorrect expected heading
+  await expect(page.locator('h1')).toHaveText('Example Domain');
+});
