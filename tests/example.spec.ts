@@ -54,3 +54,22 @@ test('Practice retry behaviour', async ({ page }) => {
   await expect(page).toHaveTitle('Incorrect Heading');
 
 });
+
+// This test simulates a temporary failure to demonstrate Playwright's retry behaviour.
+test('Practice flaky test behaviour', async ({ page }, testInfo) => {
+
+  // Navigate to the Example Domain website.
+  await page.goto('https://example.com');
+
+  // Check the current retry attempt.
+  console.log('Current retry:', testInfo.retry);
+
+  // Deliberately fail the initial attempt.
+  if (testInfo.retry === 0) {
+    await expect(page).toHaveTitle('Incorrect Heading');
+  }
+
+  // Verify the correct title on the retry.
+  await expect(page).toHaveTitle('Example Domain');
+
+});
