@@ -84,6 +84,7 @@ jobs:
       - name: Check downloaded report
         run: ls -la playwright-report/
 
+
   # Job 3: Display the test execution result.
   summary:
     name: Test Execution Summary
@@ -97,3 +98,18 @@ jobs:
         run: |
           echo "### Playwright Test Execution" >> "$GITHUB_STEP_SUMMARY"
           echo "Test job result: ${{ needs.test.result }}" >> "$GITHUB_STEP_SUMMARY"
+
+    # Job 4: Run additional diagnostics only when Playwright tests fail.
+  failure-analysis:
+    name: Playwright Failure Analysis
+    runs-on: ubuntu-latest
+    needs: test
+    if: failure()
+
+    steps:
+      # Display a diagnostic message when the test job fails.
+      - name: Display failure information
+        run: |
+          echo "### Playwright Failure Analysis" >> "$GITHUB_STEP_SUMMARY"
+          echo "The Playwright test job failed." >> "$GITHUB_STEP_SUMMARY"
+          echo "Review the failed test logs and HTML report." >> "$GITHUB_STEP_SUMMARY"
