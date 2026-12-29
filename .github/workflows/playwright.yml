@@ -12,8 +12,17 @@ on:
   pull_request:
     branches: [ main, master ]
 
-  # Allow manual execution from GitHub Actions.
+  # Allow manual execution and environment selection.
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Select the environment to test'
+        required: true
+        type: choice
+        options:
+          - QA
+          - Staging
+          - Production
 
   # Run automatically every weekday at 04:00 UTC.
   schedule:
@@ -32,6 +41,11 @@ jobs:
     name: Run Playwright Tests
     timeout-minutes: 60
     runs-on: ubuntu-latest
+
+    # Supply configuration values to the Playwright tests.
+    env:
+      DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+      BASE_URL: ${{ github.event.inputs.environment == 'QA' && vars.QA_BASE_URL || github.event.inputs.environment == 'Staging' && vars.STAGING_BASE_URL || github.event.inputs.environment == 'Production' && vars.PRODUCTION_BASE_URL || vars.QA_BASE_URL }}
 
     steps:
       # Download repository code.
@@ -71,6 +85,7 @@ jobs:
     name: Download Playwright Report
     runs-on: ubuntu-latest
     needs: test
+    if: always()
 
     steps:
       # Download the report artifact created by the test job.
@@ -97,3 +112,18 @@ jobs:
         run: |
           echo "### Playwright Test Execution" >> "$GITHUB_STEP_SUMMARY"
           echo "Test job result: ${{ needs.test.result }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # Job 4: Run additional diagnostics only when Playwright tests fail.
+  failure-analysis:
+    name: Playwright Failure Analysis
+    runs-on: ubuntu-latest
+    needs: test
+    if: failure()
+
+    steps:
+      # Display a diagnostic message when the test job fails.
+      - name: Display failure information
+        run: |
+          echo "### Playwright Failure Analysis" >> "$GITHUB_STEP_SUMMARY"
+          echo "The Playwright test job failed." >> "$GITHUB_STEP_SUMMARY"
+          echo "Review the failed test logs and HTML report." >> "$GITHUB_STEP_SUMMARY"

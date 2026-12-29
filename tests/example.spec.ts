@@ -39,3 +39,37 @@ test('Verify Example Domain page heading', async ({ page }) => {
   await expect(page).toHaveTitle('Example Domain');
 });
 
+// This test verifies that GitHub Actions passes repository variables and secrets to Playwright.
+test('Practice CI environment variables and secrets', async ({ page }) => {
+
+  // Read the application URL from the environment, with a local fallback.
+  const baseURL = process.env.BASE_URL || 'https://example.com';
+
+  // Verify that GitHub Actions supplied both configuration values.
+  if (process.env.CI) {
+    expect(process.env.BASE_URL).toBe('https://example.com');
+    expect(process.env.DEMO_TOKEN).toBeTruthy();
+  }
+
+  // Navigate using the configured application URL.
+  await page.goto(baseURL);
+
+  // Verify that the application loaded successfully.
+  await expect(page).toHaveTitle('Example Domain');
+
+});
+
+// This test verifies that the selected environment is accessible.
+test('Verify selected environment', async ({ page, baseURL }) => {
+
+  // Navigate to the configured environment.
+  await page.goto('/');
+
+  // Verify that the configured URL is being used.
+  expect(page.url()).toBe(`${baseURL}/`);
+
+  // Verify that the website loaded successfully.
+  await expect(page).toHaveTitle('Example Domain');
+
+});
+
