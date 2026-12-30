@@ -24,12 +24,17 @@ concurrency:
   group: playwright-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Start with no permissions and grant access only where required.
+permissions: {}
 # Define all workflow jobs.
 jobs:
 
   # Job 1: Call the reusable workflow to execute Playwright shards.
   test:
     name: Playwright Tests - Shard ${{ matrix.shardIndex }}
+        # Allow repository read access for checkout operations.
+    permissions:
+      contents: read
 
     # Run two independent shard jobs.
     strategy:
@@ -45,16 +50,25 @@ jobs:
       shard_index: ${{ matrix.shardIndex }}
       total_shards: 2
 
+      secrets:
+      DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+
+
   # Job 2: Download blob reports and generate one HTML report.
   report:
     name: Merge Playwright Reports
+        # Allow repository read access for checkout operations.
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     needs: test
 
     steps:
-      # Download repository code.
+      # Download repository code without persisting Git credentials.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Set up Node.js and enable npm dependency caching.
       - name: Set up Node.js
@@ -91,6 +105,8 @@ jobs:
   # Job 3: Display the test execution result.
   summary:
     name: Test Execution Summary
+        # This job only writes to the GitHub Actions summary.
+    permissions: {}
     runs-on: ubuntu-latest
     needs: [test, report]
     if: always()
