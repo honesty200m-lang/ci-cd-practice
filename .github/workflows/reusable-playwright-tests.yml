@@ -1,0 +1,47 @@
+
+# Define a workflow that other workflows can call.
+name: Reusable Playwright Tests
+
+on:
+  # Allow another workflow to call this workflow.
+  workflow_call:
+    inputs:
+      # Receive the shard number from the calling workflow.
+      shard_index:
+        required: true
+        type: number
+
+      # Receive the total number of shards.
+      total_shards:
+        required: true
+        type: number
+
+jobs:
+  test:
+    name: Execute Shard ${{ inputs.shard_index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      # Download the repository code.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Reuse the common Playwright setup action.
+      - name: Set up Playwright
+        uses: ./.github/actions/playwright-setup
+        with:
+          node-version: '22'
+
+      # Run only the assigned portion of the test suite.
+      - name: Run Playwright tests
+        run: npx playwright test --project=chromium --shard=${{ inputs.shard_index }}/${{ inputs.total_shards }} --reporter=blob
+
+      # Upload the blob report for the report-merging job.
+      - name: Upload Blob Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-report-shard-${{ inputs.shard_index }}
+          path: blob-report/
+          retention-days: 30
