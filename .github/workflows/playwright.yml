@@ -29,9 +29,16 @@ jobs:
 
   # Job 1: Install dependencies and execute Playwright tests.
   test:
-    name: Run Playwright Tests
+    # Give each matrix execution a distinct job name.
+    name: Playwright Tests - Node ${{ matrix.node-version }}
     timeout-minutes: 60
     runs-on: ubuntu-latest
+
+    # Execute the same test job with two Node.js versions.
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
 
     steps:
       # Download repository code.
@@ -42,7 +49,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       # Install project dependencies.
@@ -62,27 +69,28 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
+          # Give each matrix job a unique artifact name.
+          name: playwright-report-node-${{ matrix.node-version }}
           path: playwright-report/
           retention-days: 30
 
-  # Job 2: Download and verify the Playwright report.
+  # Job 2: Download and verify reports from both matrix jobs.
   report:
-    name: Download Playwright Report
+    name: Download Playwright Reports
     runs-on: ubuntu-latest
     needs: test
 
     steps:
-      # Download the report artifact created by the test job.
-      - name: Download Playwright HTML Report
+      # Download both matrix reports into separate folders.
+      - name: Download Playwright HTML Reports
         uses: actions/download-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          pattern: playwright-report-node-*
+          path: playwright-reports/
 
-      # Confirm that the report files are available.
-      - name: Check downloaded report
-        run: ls -la playwright-report/
+      # Confirm that both reports are available.
+      - name: Check downloaded reports
+        run: ls -R playwright-reports/
 
   # Job 3: Display the test execution result.
   summary:
