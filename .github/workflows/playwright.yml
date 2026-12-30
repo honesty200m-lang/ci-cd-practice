@@ -64,6 +64,18 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test --project=chromium
 
+      # Upload diagnostic files when a shard fails.
+      - name: Upload Failure Diagnostics
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-diagnostics-shard-${{ matrix.shardIndex }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 30
+          if-no-files-found: ignore
+
       # Upload the HTML report even if tests fail.
       - name: Upload Playwright HTML Report
         uses: actions/upload-artifact@v4
