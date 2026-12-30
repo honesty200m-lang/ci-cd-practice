@@ -39,9 +39,9 @@ test('Verify Example Domain page heading', async ({ page }) => {
   await expect(page).toHaveTitle('Example Domain');
 });
 
-// Deliberately fail an assertion to practise CI failure investigation.
+/*// Deliberately fail an assertion to practise CI failure investigation.
 test('Practice CI debugging', async ({ page }) => {
   await page.goto('https://example.com');
 
   await expect(page).toHaveTitle('Incorrect Heading');
-});
+});*/
