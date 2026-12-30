@@ -1,46 +1,68 @@
 
-# Define a workflow that other workflows can call.
+# Reusable workflow for executing Playwright tests.
 name: Reusable Playwright Tests
 
+# Allow this workflow to be called by another workflow.
 on:
-  # Allow another workflow to call this workflow.
   workflow_call:
     inputs:
-      # Receive the shard number from the calling workflow.
       shard_index:
+        description: Current shard number.
         required: true
         type: number
 
-      # Receive the total number of shards.
       total_shards:
+        description: Total number of shards.
         required: true
         type: number
+
+    # Declare the secret that the calling workflow must pass.
+    secrets:
+      DEMO_TOKEN:
+        required: true
+
+# Start with no permissions; grant only what the job needs.
+permissions: {}
 
 jobs:
-  test:
-    name: Execute Shard ${{ inputs.shard_index }}
+  playwright:
+    name: Chromium Tests - Shard ${{ inputs.shard_index }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+
+    permissions:
+      contents: read
 
     steps:
-      # Download the repository code.
+      # Check out the repository without retaining the GitHub token.
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      # Reuse the common Playwright setup action.
-      - name: Set up Playwright
-        uses: ./.github/actions/playwright-setup
         with:
-          node-version: '22'
+          persist-credentials: false
 
-      # Run only the assigned portion of the test suite.
+      # Set up dependencies and install Chromium using the existing composite action.
+      - name: Setup Playwright
+        uses: ./.github/actions/playwright-setup
+
+      # Verify that the passed secret is available without exposing its value.
+      - name: Verify secret availability
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          if [ -n "$DEMO_TOKEN" ]; then
+            echo "Demo secret is available."
+          else
+            echo "Demo secret is missing."
+            exit 1
+          fi
+
+      # Run only Chromium tests and generate a blob report for this shard.
       - name: Run Playwright tests
         run: npx playwright test --project=chromium --shard=${{ inputs.shard_index }}/${{ inputs.total_shards }} --reporter=blob
 
-      # Upload the blob report for the report-merging job.
-      - name: Upload Blob Report
-        uses: actions/upload-artifact@v4
+      # Upload this shard's report so the main workflow can merge the reports.
+      - name: Upload blob report
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: blob-report-shard-${{ inputs.shard_index }}
           path: blob-report/
