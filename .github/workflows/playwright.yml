@@ -4,13 +4,35 @@ name: Playwright Tests
 
 # Define when the workflow should execute.
 on:
-  # Run when code is pushed to main or master.
+  
+  # Run when relevant project files change on main or master.
   push:
     branches: [main, master]
+    paths:
+      - 'tests/**'
+      - 'pages/**'
+      - 'utils/**'
+      - 'config/**'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/**'
+      - '.github/actions/**'
 
-  # Run when a Pull Request targets main or master.
+  # Run when relevant project files change in a PR targeting main or master.
   pull_request:
     branches: [main, master]
+    paths:
+      - 'tests/**'
+      - 'pages/**'
+      - 'utils/**'
+      - 'config/**'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/**'
+      - '.github/actions/**'
+
 
   # Allow manual execution from GitHub Actions.
   workflow_dispatch:
