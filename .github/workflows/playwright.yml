@@ -33,6 +33,13 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
 
+      # Run the same test job with two supported Node.js versions.
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+          name: Playwright Tests - Node ${{ matrix.node-version }}
+
     steps:
       # Download repository code.
       - name: Checkout repository
@@ -40,9 +47,10 @@ jobs:
 
       # Set up Node.js and enable npm dependency caching.
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+              # Use the Node.js version supplied by the matrix.
+      - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       # Install project dependencies.
@@ -68,7 +76,8 @@ jobs:
 
   # Job 2: Download and verify the Playwright report.
   report:
-    name: Download Playwright Report
+              # Keep reports from different matrix jobs separate.
+    name: playwright-report-node-${{ matrix.node-version }}
     runs-on: ubuntu-latest
     needs: test
 
